@@ -1,0 +1,52 @@
+/* cart.component.css */
+.empty-cart i {
+  opacity: 0.5;
+}
+
+.seller-logo {
+  object-fit: cover;
+}
+
+.product-image {
+  max-height: 80px;
+  width: auto;
+}
+
+.quantity-controls .form-control {
+  max-width: 50px;
+}
+
+.checkout-btn {
+  padding: 12px;
+}
+
+.total-price {
+  border-top: 1px solid #eee;
+  padding-top: 10px;
+}
+
+.product-item {
+  transition: background-color 0.2s ease;
+}
+
+.product-item:hover {
+  background-color: #f8f9fa !important;
+}
+
+.seller-group {
+  transition: opacity 0.3s ease;
+}
+
+/* Bootstrap icons fallback */
+.bi::before {
+  display: inline-block;
+  font-family: bootstrap-icons !important;
+  font-style: normal;
+  font-weight: normal !important;
+  font-variant: normal;
+  text-transform: none;
+  line-height: 1;
+  vertical-align: -.125em;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}

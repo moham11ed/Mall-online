@@ -1,0 +1,94 @@
+<div class="auth-container container m-auto">
+  <!-- Left side - Image/Branding -->
+  <div class="auth-left">
+    <div class="brand-content">
+      <div class="brand-logo">
+        <i class="bi bi-shop"></i>
+        <h1>ShopMall</h1>
+      </div>
+      <div class="brand-text">
+        <h2>Welcome to the Future of Shopping</h2>
+        <p>Discover thousands of products from top brands, all in one place. Your shopping journey starts here.</p>
+      </div>
+      <div class="features">
+        <div class="feature-item">
+          <i class="bi bi-shield-check"></i>
+          <span>Secure Shopping</span>
+        </div>
+        <div class="feature-item">
+          <i class="bi bi-truck"></i>
+          <span>Fast Delivery</span>
+        </div>
+        <div class="feature-item">
+          <i class="bi bi-award"></i>
+          <span>Premium Quality</span>
+        </div>
+      </div>
+    </div>
+  </div>
+  
+  <!-- Right side - Login Form -->
+  <div class="auth-right">
+    <div class="auth-card">
+      <div class="auth-header">
+        <h2>Welcome Back</h2>
+        <p class="text-muted">Sign in to continue your shopping experience</p>
+      </div>
+      
+      <form (ngSubmit)="onSubmit()" #loginForm="ngForm" class="auth-form">
+        <div class="form-group">
+          <label for="email">Email Address</label>
+          <div class="input-with-icon">
+            <i class="bi bi-envelope"></i>
+            <input type="email" id="email" name="email" [(ngModel)]="credentials.email" required 
+                   placeholder="Enter your email address">
+          </div>
+        </div>
+        
+        <div class="form-group">
+          <label for="password">Password</label>
+          <div class="input-with-icon">
+            <i class="bi bi-lock"></i>
+            <input [type]="showPassword ? 'text' : 'password'" id="password" name="password" 
+                   [(ngModel)]="credentials.password" required placeholder="Enter your password">
+            <button type="button" class="password-toggle" (click)="togglePassword()">
+              <i [class]="showPassword ? 'bi bi-eye-slash' : 'bi bi-eye'"></i>
+            </button>
+          </div>
+        </div>
+        
+        <div class="form-options">
+          <label class="checkbox-container">
+            <input type="checkbox" [(ngModel)]="rememberMe" name="rememberMe">
+            <span class="checkmark"></span>
+            Remember me
+          </label>
+          <a routerLink="/forgot-password" class="forgot-link">Forgot Password?</a>
+        </div>
+        
+        <div *ngIf="errorMessage" class="error-message">
+          <i class="bi bi-exclamation-circle"></i>
+          <span>{{ errorMessage }}</span>
+        </div>
+        
+        <div *ngIf="successMessage" class="success-message" style="display: flex; align-items: center; gap: 0.5rem; color: #38a169; background: rgba(56, 161, 105, 0.1); padding: 0.75rem 1rem; border-radius: 8px; font-size: 0.9rem; border: 1px solid rgba(56, 161, 105, 0.2); margin-bottom: 1rem;">
+          <i class="bi bi-check-circle"></i>
+          <span>{{ successMessage }}</span>
+        </div>
+        
+        <button type="submit" class="auth-button" [disabled]="!loginForm.valid || isLoading">
+          <span *ngIf="!isLoading">Sign In</span>
+          <span *ngIf="isLoading" class="btn-loader">
+            <i class="bi bi-arrow-repeat spin"></i>
+            Signing in...
+          </span>
+        </button>
+        
+        <div class="auth-footer">
+          <p>Don't have an account? <a routerLink="/register" class="auth-link">Create Account</a></p>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+

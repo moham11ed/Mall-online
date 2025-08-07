@@ -1,0 +1,193 @@
+<div class="one-store-container" *ngIf="!loading && !error && store">
+  <!-- Store Navbar -->
+  <nav class="store-navbar" [style.background]="'linear-gradient(135deg, ' + (store.primaryColor || '#000') + ', ' + (store.secondaryColor || '#FF5E1A') + ')'">
+    <div class="navbar-content">
+      <!-- Store Info Section -->
+      <div class="store-info-section">
+        <img 
+          [src]="store.logoURL" 
+          [alt]="store.name + ' logo'" 
+          class="store-logo-nav"
+          onerror="this.src='assets/images/no-logo.png'"
+        >
+        <div class="store-details-nav">
+          <h1 class="store-name-nav">{{ store.name }}</h1>
+          <p class="store-email-nav">{{ store.ownerEmail }}</p>
+        </div>
+      </div>
+      
+      <!-- Navigation Tabs -->
+      <div class="nav-tabs-section">
+        <button 
+          class="nav-tab" 
+          [class.active]="activeTab === 'home'"
+          (click)="setActiveTab('home')"
+        >
+          <i class="bi bi-house-door"></i>
+          <span>Home</span>
+        </button>
+        <button 
+          class="nav-tab" 
+          [class.active]="activeTab === 'about'"
+          (click)="setActiveTab('about')"
+        >
+          <i class="bi bi-info-circle"></i>
+          <span>About</span>
+        </button>
+        <button 
+          class="nav-tab" 
+          [class.active]="activeTab === 'products'"
+          (click)="setActiveTab('products')"
+        >
+          <i class="bi bi-box-seam"></i>
+          <span>Products</span>
+        </button>
+      </div>
+    </div>
+  </nav>
+
+  <!-- Tab Content -->
+  <div class="tab-content">
+    <!-- Home Tab - Slider -->
+    <div class="tab-pane" [class.active]="activeTab === 'home'">
+      <div class="slider-container" *ngIf="products.length > 0">
+        <div class="slider-wrapper">
+          <div class="slider-track" [style.transform]="'translateX(-' + (currentSlideIndex * 100) + '%)'">
+            <div 
+              *ngFor="let product of products; let i = index" 
+              class="slide"
+              [class.active]="i === currentSlideIndex"
+            >
+              <div class="slide-content">
+                <img 
+                  [src]="product.imageURL" 
+                  [alt]="product.name" 
+                  class="slide-image"
+                  onerror="this.src='https://via.placeholder.com/800x400?text=No+Image'"
+                >
+                <div class="slide-overlay">
+                  <h3 class="slide-title">{{ product.name }}</h3>
+                  <p class="slide-price">
+                    <span class="original-price" *ngIf="product.discount > 0">
+                      {{ product.price | currency }}
+                    </span>
+                    <span class="discounted-price">
+                      {{ calculateDiscountedPrice(product.price, product.discount) | currency }}
+                    </span>
+                  </p>
+                </div>
+              </div>
+            </div>
+          </div>
+          
+          <!-- Slider Controls -->
+          <button class="slider-btn prev" (click)="prevSlide()" *ngIf="products.length > 1">
+            <i class="bi bi-chevron-left"></i>
+          </button>
+          <button class="slider-btn next" (click)="nextSlide()" *ngIf="products.length > 1">
+            <i class="bi bi-chevron-right"></i>
+          </button>
+          
+          <!-- Slider Dots -->
+          <div class="slider-dots" *ngIf="products.length > 1">
+            <button 
+              *ngFor="let product of products; let i = index"
+              class="dot"
+              [class.active]="i === currentSlideIndex"
+              (click)="goToSlide(i)"
+            ></button>
+          </div>
+        </div>
+      </div>
+      
+      <div class="welcome-section">
+        <h2>Welcome to {{ store.name }}</h2>
+        <p>Discover our amazing collection of products</p>
+      </div>
+    </div>
+
+    <!-- About Tab -->
+    <div class="tab-pane" [class.active]="activeTab === 'about'">
+      <div class="about-content">
+        <h2>About {{ store.name }}</h2>
+        <div class="about-description">
+          <p>{{ store.description || 'No description available for this store.' }}</p>
+        </div>
+        <div class="store-details">
+          <div class="detail-item">
+            <i class="bi bi-calendar3"></i>
+            <span>Established: {{ store.createdAt | date:'mediumDate' }}</span>
+          </div>
+          <div class="detail-item">
+            <i class="bi bi-envelope"></i>
+            <span>Contact: {{ store.ownerEmail }}</span>
+          </div>
+          <div class="detail-item">
+            <i class="bi bi-box-seam"></i>
+            <span>Products: {{ products.length }} items</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Products Tab -->
+    <div class="tab-pane" [class.active]="activeTab === 'products'">
+      <div class="products-section">
+        <h2>Our Products</h2>
+        <div class="products-grid" *ngIf="products.length > 0">
+          <div *ngFor="let product of products" class="product-card">
+            <div class="product-image-container" [routerLink]="['/product', product.productID]">
+              <img 
+                [src]="product.imageURL" 
+                [alt]="product.name" 
+                class="product-image"
+                onerror="this.src='https://via.placeholder.com/300?text=No+Image'"
+              >
+              <div class="discount-badge" *ngIf="product.discount > 0">
+                {{ product.discount }}% OFF
+              </div>
+            </div>
+            <div class="product-details">
+              <h3 class="product-name" [routerLink]="['/product', product.productID]">{{ product.name }}</h3>
+              <div class="product-pricing">
+                <span class="original-price" *ngIf="product.discount > 0">
+                  {{ product.price | currency }}
+                </span>
+                <span class="discounted-price">
+                  {{ calculateDiscountedPrice(product.price, product.discount) | currency }}
+                </span>
+              </div>
+              <button 
+                class="add-to-cart-btn" 
+                (click)="addToCart(product)"
+                [class.added]="addedProductId === product.productID"
+              >
+                <i class="bi bi-cart-plus me-2"></i>
+                {{ addedProductId === product.productID ? 'Added!' : 'Add to Cart' }}
+              </button>
+            </div>
+          </div>
+        </div>
+        <div class="no-products" *ngIf="products.length === 0">
+          <i class="bi bi-box"></i>
+          <p>No products available at the moment.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Loading State -->
+<div *ngIf="loading" class="loading-spinner">
+  <div class="spinner-border text-primary" role="status">
+    <span class="visually-hidden">Loading...</span>
+  </div>
+  <p class="mt-3 text-muted">Loading store...</p>
+</div>
+
+<!-- Error State -->
+<div *ngIf="error" class="error-message">
+  <div class="alert alert-danger" role="alert">
+    <i class="bi bi-exclamation-triangle-fill me-2"></i>{{ error }}
+  </div>
+</div>

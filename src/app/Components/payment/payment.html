@@ -1,0 +1,102 @@
+<div class="container py-5">
+  <div class="row">
+    <div class="col-lg-8">
+      <!-- Payment Method Card -->
+      <div class="card mb-4">
+        <div class="card-header bg-primary text-white">
+          <h3 class="mb-0">Payment Method</h3>
+        </div>
+        <div class="card-body">
+          <!-- Cash on Delivery Option -->
+          <div class="form-check mb-3">
+            <input class="form-check-input" type="radio" name="paymentMethod" 
+                   id="cashOnDelivery" [(ngModel)]="paymentMethod" value="cash" 
+                   (change)="onPaymentMethodChange()" [checked]="paymentMethod === 'cash'">
+            <label class="form-check-label" for="cashOnDelivery">
+              <i class="bi bi-cash-coin fs-4 me-2"></i> Cash on Delivery
+            </label>
+          </div>
+
+          <!-- Credit Card Option -->
+          <div class="form-check mb-3">
+            <input class="form-check-input" type="radio" name="paymentMethod" 
+                   id="creditCard" [(ngModel)]="paymentMethod" value="stripe" 
+                   (change)="onPaymentMethodChange()">
+            <label class="form-check-label" for="creditCard">
+              <i class="bi bi-credit-card fs-4 me-2"></i> Credit/Debit Card
+            </label>
+          </div>
+
+          <!-- Stripe Card Element (shown only when credit card selected) -->
+          <div *ngIf="paymentMethod === 'stripe'" class="mt-4">
+            <div #cardElement id="card-element"></div>
+            <div *ngIf="error" class="alert alert-danger mt-2">
+              {{ error }}
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Order Summary Card -->
+      <div class="card">
+        <div class="card-header bg-primary text-white">
+          <h3 class="mb-0">Order Summary</h3>
+        </div>
+        <div class="card-body">
+          <!-- Loop through each seller group in cart -->
+          <div *ngFor="let group of cartService.getCart()" class="mb-3">
+            <h5>{{ group.seller.name }}</h5>
+            <ul class="list-group list-group-flush">
+              <!-- Loop through each product in the seller group -->
+              <li *ngFor="let item of group.products" 
+                  class="list-group-item d-flex justify-content-between">
+                <span>{{ item.product.name }} × {{ item.quantity }}</span>
+                <span>{{ (item.product.price - (item.product.price * (item.product.discount || 0) / 100)) * item.quantity | currency }}</span>
+              </li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Order Total Card -->
+    <div class="col-lg-4">
+      <div class="card sticky-top" style="top: 20px;">
+        <div class="card-header bg-primary text-white">
+          <h3 class="mb-0">Order Total</h3>
+        </div>
+        <div class="card-body">
+          <div class="d-flex justify-content-between mb-2">
+            <span>Subtotal:</span>
+            <span>{{ cartService.calculateTotal() | currency }}</span>
+          </div>
+          <div class="d-flex justify-content-between mb-2">
+            <span>Shipping:</span>
+            <span>Free</span>
+          </div>
+          <div class="d-flex justify-content-between mb-3">
+            <span>Tax (0%):</span>
+            <span>{{ cartService.calculateTotal() * 1 | currency }}</span>
+          </div>
+          <div class="d-flex justify-content-between total-price border-top pt-2">
+            <h4>Total:</h4>
+            <h4 class="text-primary">{{ paymentService.getTotalWithTax() | currency }}</h4>
+          </div>
+
+          <!-- Payment Button -->
+          <button class="btn btn-primary btn-lg w-100 mt-4" 
+                  (click)="processPayment()"
+                  [disabled]="processing">
+            <span *ngIf="processing" class="spinner-border spinner-border-sm me-2"></span>
+            {{ paymentMethod === 'stripe' ? 'Pay Now' : 'Confirm Order' }}
+          </button>
+
+          <!-- Error Display -->
+          <div *ngIf="error" class="alert alert-danger mt-3">
+            {{ error }}
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
