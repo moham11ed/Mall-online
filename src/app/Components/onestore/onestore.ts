@@ -1,12 +1,12 @@
 import { Component, OnInit } from '@angular/core';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { CommonModule, CurrencyPipe, DatePipe, NgIf, NgForOf } from '@angular/common';
-import { CartService } from '../../Services/cart-service';
 import { Product, Store, StoreService } from '../../Services/store-service';
+import { CartService } from '../../Services/cart-service';
 
 @Component({
   selector: 'app-onestore',
-  imports: [CurrencyPipe, RouterLink, DatePipe],
+  imports: [CurrencyPipe, RouterLink, DatePipe,CommonModule],
   templateUrl: './onestore.html',
   styleUrl: './onestore.css'
 })
